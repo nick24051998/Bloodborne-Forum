@@ -5,6 +5,7 @@
  * Every submission is a discussion in the "Logo Contest" category (tag logo-contest), the first image in the
  * opening post is the entry. Voting is done with "Like" on the opening post, with these rules:
  * - voting only when logged in and only in the voting phase (after the submission deadline until the end)
+ * - only members whose account is linked to Discord (fof/oauth), so every vote belongs to a community member
  * - one vote per member: whoever picks a different entry loses their old vote
  * - not for your own entry
  * - new submissions in the category only until the submission deadline (the team always)
@@ -12,8 +13,11 @@
  *   square, at least 512 × 512, transparent corners, plus a zip with the source file. Otherwise the forum says
  *   what is missing and creates nothing. Photos and pictures on a solid background are filtered out this way.
  *   The team is exempt.
+ * - entries the team posts for someone else name the artist in a line "Artist: …" (content/logo-contest-entries);
+ *   the page and the Discord card credit the artist instead of the team member
  * The dates are set by scripts/lib/setup-inside.sh (CONTEST_SUBMIT_UNTIL, CONTEST_VOTE_UNTIL in .env).
- * For the page, the API provides bbVotes, bbVoted, bbCanVote and bbFirstPostId on discussions in the category.
+ * For the page, the API provides bbVotes, bbVoted, bbCanVote, bbNeedsDiscord, bbArtist and bbFirstPostId on
+ * discussions in the category.
  */
 
 use Flarum\Discussion\Discussion;
@@ -21,6 +25,7 @@ use Flarum\Post\Post;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Flarum\Tags\Tag;
 use Flarum\User\Access\AbstractPolicy;
+use Flarum\User\LoginProvider;
 use Flarum\User\User;
 
 if (! class_exists('BBForumContest')) {
@@ -59,6 +64,25 @@ if (! class_exists('BBForumContest')) {
             return $actor->isAdmin() || $actor->groups->contains('id', 4);
         }
 
+        /** Account linked to Discord (login via fof/oauth); remembered per request, the page asks once per entry */
+        public static function hasDiscord(User $user): bool
+        {
+            static $linked = [];
+            return $linked[$user->id] ??= LoginProvider::where('provider', 'discord')->where('user_id', $user->id)->exists();
+        }
+
+        /** The "Artist: …" line of an entry the team posted for someone else; null for everyone else's entries */
+        public static function artist(?Post $post): ?string
+        {
+            if (! $post || ! $post->user || ! self::isTeam($post->user)) {
+                return null;
+            }
+            if (! preg_match('/^[*_\s]*artist[*_\s]*:[*_\s]*(.+?)[*_\s]*$/mi', (string) $post->content, $m)) {
+                return null;
+            }
+            return mb_substr(trim($m[1]), 0, 60) ?: null;
+        }
+
         /** After a new vote: remove the same member's votes for other entries */
         public static function keepOneVote(Post $post, User $user): void
         {
@@ -87,11 +111,13 @@ if (! class_exists('BBForumContest')) {
                 'bbVotes' => (clone $likes)->count(),
                 'bbVoted' => ! $actor->isGuest() && (clone $likes)->where('user_id', $actor->id)->exists(),
                 'bbCanVote' => $first ? $actor->can('like', $first) : false,
+                'bbNeedsDiscord' => ! $actor->isGuest() && ! self::hasDiscord($actor),
+                'bbArtist' => self::artist($first),
             ];
         }
     }
 
-    // "Like" on an entry = vote: only in the voting phase, not for your own
+    // "Like" on an entry = vote: only in the voting phase, only with Discord, not for your own
     class BBForumContestLikePolicy extends AbstractPolicy
     {
         public function like(User $actor, Post $post)
@@ -99,7 +125,7 @@ if (! class_exists('BBForumContest')) {
             if (! BBForumContest::isEntry($post)) {
                 return null;
             }
-            if ((int) $post->user_id === (int) $actor->id || ! BBForumContest::voting()) {
+            if ((int) $post->user_id === (int) $actor->id || ! BBForumContest::voting() || ! BBForumContest::hasDiscord($actor)) {
                 return $this->deny();
             }
             return null;
@@ -243,7 +269,7 @@ if (! class_exists('BBForumContestFeed')) {
             $lines = [];
             foreach (preg_split('/\R/u', $text) as $line) {
                 $line = trim(preg_replace('/[*_`>#~|]+/', '', $line));
-                if ($line === '' || preg_match('/^((name|title)( of the logo)?|preview|source)\s*:/i', $line)
+                if ($line === '' || preg_match('/^((name|title)( of the logo)?|preview|source|artist)\s*:/i', $line)
                     || strpos($line, '(what it shows') === 0 || mb_strtolower($line) === mb_strtolower(trim($title))) {
                     continue;
                 }
@@ -258,6 +284,7 @@ if (! class_exists('BBForumContestFeed')) {
             $urls = resolve(\Flarum\Http\UrlGenerator::class)->to('forum');
             $slug = resolve(\Flarum\Http\SlugManager::class)->forResource(Discussion::class)->toSlug($discussion);
             $user = $discussion->user;
+            $artist = BBForumContest::artist($post);
             $idea = $this->idea($post, (string) $discussion->title);
             return [
                 'username' => 'Logo Contest',
@@ -269,8 +296,8 @@ if (! class_exists('BBForumContestFeed')) {
                     'description' => trim(($idea ? $idea."\n\n" : '').'[All entries and voting]('.$urls->path('logo-contest').')'),
                     'color' => 0x8a1118,
                     'author' => array_filter([
-                        'name' => 'by '.mb_substr($user ? (string) $user->display_name : 'a former member', 0, 240),
-                        'icon_url' => $user ? $user->avatar_url : null,
+                        'name' => 'by '.mb_substr($artist ?: ($user ? (string) $user->display_name : 'a former member'), 0, 240),
+                        'icon_url' => $user && ! $artist ? $user->avatar_url : null,
                     ]),
                     'image' => ['url' => $image],
                     'footer' => ['text' => 'Logo contest · forum.bbport.de'],

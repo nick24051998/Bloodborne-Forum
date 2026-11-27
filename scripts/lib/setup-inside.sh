@@ -430,9 +430,10 @@ fi
 
 # --------------------------------------------------------------------------
 log "Logo contest"
-# Dates for the /logo-contest page and the rules in flarum/contest.php (submission deadline, end of voting, UTC)
+# Dates for the /logo-contest page and the rules in flarum/contest.php (submission deadline, end of voting, UTC).
+# Voting started late (27.11.2026) and runs until 6 December.
 csub=${CONTEST_SUBMIT_UNTIL:-2026-11-08T23:59:59Z}
-cvote=${CONTEST_VOTE_UNTIL:-2026-11-15T23:59:59Z}
+cvote=${CONTEST_VOTE_UNTIL:-2026-12-06T23:59:59Z}
 body=$(jq -n --arg s "$csub" --arg v "$cvote" '{"bbforum.contest_submit_until": $s, "bbforum.contest_vote_until": $v}')
 api POST /settings "$body" >/dev/null && ok "logo contest: entries until $csub, voting until $cvote"
 # Entries as cards in a Discord channel (view only): webhook of that channel in FORUM_CONTEST_WEBHOOK
@@ -536,8 +537,47 @@ pinned_topic guides "$(tag_id guides)" "Install guide & system requirements" "$D
 pinned_topic guides "$(tag_id guides)" "Best settings & first start, with pictures" "$D/content/best-settings-topic.md"
 [ -n "$(tag_id beta)" ] && pinned_topic beta "$(tag_id beta)" "How the beta works" "$D/content/beta-topic.md"
 [ -n "$(tag_id logo-contest)" ] && pinned_topic logo-contest "$(tag_id logo-contest)" "Logo contest: rules and how to enter" "$D/content/logo-contest-topic.md"
+# Announcement of the voting (unpin it in the forum once the winner is announced; it is not pinned again)
+[ -n "$(tag_id logo-contest)" ] && pinned_topic announcements "$ann" "Logo contest: voting is open" "$D/content/logo-contest-vote-topic.md"
 pinned_topic help-support "$help" "Read first: common fixes before you post" "$D/content/help-first-topic.md"
 pinned_topic performance "$(tag_id performance)" "How to post a performance report" "$D/content/performance-topic.md"
+
+# --------------------------------------------------------------------------
+log "Logo contest entries posted by the team"
+# Entries sent in another way (on Discord, for example), listed in content/logo-contest-entries/entries.txt.
+# The picture is served by the forum (/assets/media/bb/contest/); each topic is created once, even if the team
+# hides or deletes it later (remembered in bbforum.contest_entries_added). The "Artist:" line credits the artist
+# on the contest page and the Discord card (flarum/contest.php).
+cdir="$D/content/logo-contest-entries"
+ctag=$(tag_id logo-contest)
+if [ -n "$ctag" ] && [ -f "$cdir/entries.txt" ]; then
+  mkdir -p /data/assets/media/bb/contest
+  cp "$cdir"/*.webp "$cdir"/*.png /data/assets/media/bb/contest/ 2>/dev/null || true
+  chown -R flarum:flarum /data/assets/media 2>/dev/null || true
+  cadded=$(sql "SELECT value FROM ${DB_PREFIX}settings WHERE \`key\`='bbforum.contest_entries_added'" || true)
+  ctitles=$(api GET "/discussions?filter%5Btag%5D=logo-contest&page%5Blimit%5D=50" | jq -r '.data[].attributes.title' 2>/dev/null || true)
+  while IFS='|' read -r _file _title _artist _idea; do
+    case "$_file" in '' | '#'*) continue ;; esac
+    if [ ! -f "$cdir/$_file" ]; then
+      warn "$_title: $_file missing, skipped"
+      continue
+    fi
+    case " $cadded " in *" $_file "*) ok "$_title (already posted)"; continue ;; esac
+    if printf '%s\n' "$ctitles" | grep -qxF "$_title"; then
+      ok "$_title (already in the forum)"
+    else
+      _content=$(printf '**Artist:** %s\n**Idea:** %s\n\n![%s](%s/assets/media/bb/contest/%s)\n\nSent in on Discord and posted by the team.' \
+        "$_artist" "$_idea" "$_title" "${FLARUM_BASE_URL%/}" "$_file")
+      _body=$(jq -n --arg c "$_content" --arg t "$ctag" --arg title "$_title" \
+        '{data: {type: "discussions", attributes: {title: $title, content: $c},
+          relationships: {tags: {data: [{type: "tags", id: $t}]}}}}')
+      api POST /discussions "$_body" >/dev/null || { warn "$_title could not be posted"; continue; }
+      ok "$_title (posted, by $_artist)"
+    fi
+    cadded="${cadded:+$cadded }$_file"
+    api POST /settings "$(jq -n --arg v "$cadded" '{"bbforum.contest_entries_added": $v}')" >/dev/null || true
+  done <"$cdir/entries.txt"
+fi
 
 # --------------------------------------------------------------------------
 log "Logo & favicon"

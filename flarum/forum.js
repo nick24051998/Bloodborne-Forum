@@ -570,22 +570,26 @@
       var votes = discussion.attribute('bbVotes') || 0;
       var voted = discussion.attribute('bbVoted');
       var own = app.session.user && discussion.user() === app.session.user;
+      // Votes only from accounts linked to Discord (flarum/contest.php)
+      var needsDiscord = app.session.user && !voted && discussion.attribute('bbNeedsDiscord');
       var user = discussion.user();
+      // Entries the team posted for someone else credit the artist (line "Artist: …")
+      var by = discussion.attribute('bbArtist') || (user ? user.displayName() : 'a former member');
       var url = app.route.discussion(discussion);
       return m('article.bb-entry' + (voted ? '.is-voted' : ''), [
         m(Link, { className: 'bb-entry-art', href: url }, img ? m('img', { src: img, alt: discussion.title(), loading: 'lazy' }) : m('span', 'No picture yet')),
         m('div.bb-entry-info', [
           m('h3', m(Link, { href: url }, discussion.title())),
-          m('p', 'by ' + (user ? user.displayName() : 'a former member') + ' · ' + (discussion.commentCount() - 1) + ' comments'),
+          m('p', 'by ' + by + ' · ' + (discussion.commentCount() - 1) + ' comments'),
         ]),
         phase !== 'submit' ? m('div.bb-entry-vote', [
           m('span.bb-entry-votes', votes + (votes === 1 ? ' vote' : ' votes')),
           phase === 'vote' ? Button.component({
             className: 'Button' + (voted ? ' Button--primary' : ''),
-            disabled: page.busy === discussion.id() || own || (app.session.user && !voted && !discussion.attribute('bbCanVote')),
-            title: own ? 'You cannot vote for your own logo' : '',
+            disabled: page.busy === discussion.id() || own || needsDiscord || (app.session.user && !voted && !discussion.attribute('bbCanVote')),
+            title: own ? 'You cannot vote for your own logo' : needsDiscord ? 'Only accounts linked to Discord can vote' : '',
             onclick: function () { page.vote(discussion); },
-          }, voted ? 'Your vote' : app.session.user ? 'Vote' : 'Log in to vote') : null,
+          }, voted ? 'Your vote' : !app.session.user ? 'Log in to vote' : needsDiscord ? 'Discord login needed' : 'Vote') : null,
         ]) : null,
       ]);
     }
@@ -602,7 +606,7 @@
       var status = phase === 'submit'
         ? 'Send in your logo until ' + dayText(submit) + '. Then every member votes until ' + dayText(vote) + ': one vote each, and you can move it.'
         : phase === 'vote'
-          ? 'Submissions are closed. Vote until ' + dayText(vote) + ': one vote each, and you can move it.'
+          ? 'Submissions are closed. Vote until ' + dayText(vote) + ': one vote each, and you can move it. To vote, log in with Discord.'
           : 'The contest has ended. Thank you to everyone who took part!';
 
       return m('div.bb-contest', [

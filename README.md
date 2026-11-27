@@ -45,7 +45,7 @@ with a Bloodborne gothic theme in Discord style.
 | `media/brand/`, `media/brand.py`, `media/logo.html`, `media/og.html` | The community sigil (`sigil.png`); the Discord icon, logo, favicons, website emblem and preview image are made from it |
 | `theme/logo.png`, `theme/favicon.png` | The same images as PNG for uploading (Flarum 1.x doesn't accept SVG) |
 | `theme/fonts/` | Cinzel + Inter as `.woff2`, self-hosted (SIL OFL) |
-| `content/` | Welcome banner, footer (Contact/Privacy), pinned topics (rules, short install guide, "Read first" for Help & Support, guide for Share your FPS), templates for Help & Support and Share your FPS |
+| `content/` | Welcome banner, footer (Contact/Privacy), pinned topics (rules, short install guide, "Read first" for Help & Support, guide for Share your FPS, logo contest voting), templates for Help & Support and Share your FPS, logo contest entries the team posts for someone else (`content/logo-contest-entries/`) |
 | `website/` | Project website (Astro, static, GitHub Pages), see `website/README.md` |
 
 ## Requirements

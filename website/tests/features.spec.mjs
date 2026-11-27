@@ -9,6 +9,7 @@ import { CORS, SERVER_SAMPLE, MAP_SAMPLE, tilesOf, PNG } from './forum-sample.mj
 import { TIERS, gpus, cpuLines, evaluate } from '../src/data/hardware.js';
 import { cleanNotes } from '../scripts/release-notes.mjs';
 import { totalDownloads, downloadsLabel } from '../src/lib/downloads.js';
+import { contestPhase, contestRunning } from '../src/data/contest.js';
 
 // The same data the site was built from (fetched fresh from GitHub in the workflow)
 const { releases } = JSON.parse(readFileSync(new URL('../src/data/releases.json', import.meta.url), 'utf8'));
@@ -427,14 +428,21 @@ test('Launcher page: in the menu and with its sections, install and online elsew
   await expect(page.locator('.sm-steps')).toBeVisible();
 });
 
-// Logo contest: big announcement on the home page, leads to the contest page in the forum; the template is on the website
+// Logo contest: big announcement on the home page while it runs (entries, then voting), leads to the contest page in
+// the forum; the template stays on the website (the rules topic in the forum links to it)
 test('Home page announces the logo contest and leads to the forum', async ({ page }) => {
   await page.goto('/');
   const banner = page.locator('.contest-banner');
-  await expect(banner.locator('h2')).toHaveText('Design the new launcher logo');
-  await expect(banner.locator('a.btn-primary')).toHaveAttribute('href', `${SITE.forumUrl}/logo-contest`);
-  const template = await banner.locator('a[download]').getAttribute('href');
-  const res = await page.request.get(template);
+  if (!contestRunning) {
+    await expect(banner).toHaveCount(0);
+  } else {
+    const heading = { submit: 'Design the new launcher logo', vote: 'Vote for the new launcher logo', closed: 'Voting has closed' };
+    await expect(banner.locator('h2')).toHaveText(heading[contestPhase]);
+    await expect(banner.locator('a.btn-primary')).toHaveAttribute('href', `${SITE.forumUrl}/logo-contest`);
+    if (contestPhase === 'vote') await expect(banner.locator('.contest-specs')).toContainText('Log in with Discord');
+    await expect(banner.locator('a[download]')).toHaveCount(contestPhase === 'submit' ? 1 : 0);
+  }
+  const res = await page.request.get('/logo-contest-template.svg');
   expect(res.ok()).toBe(true);
   expect(await res.text()).toContain('viewBox="0 0 1024 1024"');
 });

@@ -4,8 +4,8 @@ The bbport launcher gets a new logo, and you can make it. The winning design bec
 
 ### Dates
 
-- **Send in your logo until 8 November 2026** (end of the day, UTC).
-- **Voting runs from 9 to 15 November 2026.** Every member who is logged in has one vote and can move it until the end. You can't vote for your own logo.
+- **Entries closed on 8 November 2026.**
+- **Voting is open until 6 December 2026** (end of the day, UTC). Every member who logs in with Discord has one vote and can move it until the end. You can't vote for your own logo.
 
 ### How to enter
 

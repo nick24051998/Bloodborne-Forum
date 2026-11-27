@@ -6,7 +6,8 @@ export const CONTEST = {
   page: SITE.forumUrl ? `${SITE.forumUrl}/logo-contest` : '',
   template: 'logo-contest-template.svg',
   submitUntil: new Date('2026-11-08T23:59:59Z'),
-  voteUntil: new Date('2026-11-15T23:59:59Z'),
+  // Voting started late (27.11.2026)
+  voteUntil: new Date('2026-12-06T23:59:59Z'),
 };
 
 const day = (date) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
@@ -18,3 +19,7 @@ export const contestDates = {
 
 // Shown until three days after voting ends (as of the time the site is built)
 export const contestRunning = Boolean(CONTEST.page) && Date.now() < CONTEST.voteUntil.getTime() + 3 * 86400000;
+
+// submit = entries open, vote = voting, closed = over; also as of the build, so the banner matches the forum
+export const contestPhase = Date.now() <= CONTEST.submitUntil.getTime() ? 'submit'
+  : Date.now() <= CONTEST.voteUntil.getTime() ? 'vote' : 'closed';

@@ -1,0 +1,7 @@
+# Logo contest entries the team posts for someone else (scripts/lib/setup-inside.sh creates each topic once).
+# One line each: picture file in this folder | title | artist | idea (one or two sentences)
+# The artist is named on the contest page and the Discord card instead of the admin who posts it.
+hunter-and-doll-crimson.webp|Hunter and Doll (crimson)|shiza's sister|A hunter and the Doll, divided by a blade, in front of a ring of blood-red moons.
+hunter-and-doll-grey.webp|Hunter and Doll (grey)|shiza's sister|A hunter and the Doll, divided by a blade, in front of a ring of moons, in black, white and grey.
+hunter-and-doll-outlined-crimson.webp|Hunter and Doll, outlined (crimson)|shiza's sister|A hunter and the Doll, divided by a blade, in front of a ring of blood-red moons, with a white outline that stands out on dark backgrounds.
+hunter-and-doll-outlined-grey.webp|Hunter and Doll, outlined (grey)|shiza's sister|A hunter and the Doll, divided by a blade, in front of a ring of moons, in black, white and grey, with a white outline that stands out on dark backgrounds.
