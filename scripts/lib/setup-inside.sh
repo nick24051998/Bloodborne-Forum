@@ -591,6 +591,19 @@ for kind in logo favicon; do
   fi
 done
 
+# Publish the files of Flarum and the extensions to /assets (fonts, extension assets, the XSLT polyfill). An image
+# update can bring new ones: without /assets/xslt-polyfill, Chrome (no XSLT since 2026) stops the forum JavaScript
+# before any extension loads, so tags, the contest page and every forum.js feature are gone.
+if gosu flarum:flarum php /opt/flarum/flarum assets:publish >/dev/null; then
+  ok "Flarum and extension files published to /assets"
+else
+  warn "php flarum assets:publish failed: the forum may not work in Chrome (missing /assets/xslt-polyfill)"
+fi
+if curl -fsS -o /dev/null http://127.0.0.1:8000/assets/xslt-polyfill/xslt-polyfill.min.js; then
+  ok "XSLT polyfill reachable"
+else
+  warn "/assets/xslt-polyfill/xslt-polyfill.min.js is missing: the forum JavaScript breaks in Chrome"
+fi
 # Rebuild the forum JavaScript (flarum/forum.js) and stylesheets
 gosu flarum:flarum php /opt/flarum/flarum cache:clear >/dev/null && ok "forum assets rebuilt"
 # Trigger a rebuild right away via a page request (translations, JS, CSS) and check that the translations are included
