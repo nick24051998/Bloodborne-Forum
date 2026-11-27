@@ -1,6 +1,6 @@
 Voting for the new launcher logo is open, and you decide which design wins.
 
-Sorry it took us so long. Voting should have started on 9 November, and we kept you waiting. Thank you for your patience, and thank you to everyone who sent in a logo.
+Sorry it took us so long to get the vote properly going, and thank you for your patience. Votes you already gave still count. Thank you to everyone who sent in a logo.
 
 **See every entry and vote:** [the contest page](/logo-contest)
 

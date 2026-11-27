@@ -1,4 +1,4 @@
-The bbport launcher gets a new logo, and you can make it. The winning design becomes the new launcher logo, credited with your name.
+The bbport launcher gets a new logo, designed by the community. The winning design becomes the new launcher logo, credited with the artist's name.
 
 **See every entry and vote:** [the contest page](/logo-contest)
 
@@ -8,6 +8,8 @@ The bbport launcher gets a new logo, and you can make it. The winning design bec
 - **Voting is open until 6 December 2026** (end of the day, UTC). Every member who logs in with Discord has one vote and can move it until the end. You can't vote for your own logo.
 
 ### How to enter
+
+*Entries closed on 8 November 2026. This part stays here for reference.*
 
 1. On the [contest page](/logo-contest), press **Submit your logo**. It opens a new topic in Logo Contest with a short form.
 2. The title is the name of your logo. Say in a sentence or two what it shows.
