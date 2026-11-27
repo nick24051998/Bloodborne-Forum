@@ -75,7 +75,8 @@ jobs:
     needs: releases
     # On the schedule, only build for a new version, the next download step or new report tool knowledge
     if: github.event_name != 'schedule' || needs.releases.outputs.changed == 'true' || needs.releases.outputs.knowledge == 'true'
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: that is Ubuntu 26.04 since November 2026, and Playwright 1.56.1 can't install Chromium there
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: website
