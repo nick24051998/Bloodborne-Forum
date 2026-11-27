@@ -608,17 +608,23 @@
         : phase === 'vote'
           ? 'Submissions are closed. Vote until ' + dayText(vote) + ': one vote each, and you can move it. To vote, log in with Discord.'
           : 'The contest has ended. Thank you to everyone who took part!';
+      // Heading and intro per phase, like the banner on bbport.de: entries open, voting (no new entries), over
+      var hero = phase === 'submit'
+        ? ['Community contest', 'Design the new launcher logo', 'The launcher gets a new logo, and you can make it. The winning design becomes the new launcher logo, credited with your name.']
+        : phase === 'vote'
+          ? ['Community contest · Voting is open', 'Vote for the new launcher logo', 'Every entry is below. Vote for the one you want to see in the launcher: the winning design becomes the new launcher logo, credited with the artist\'s name.']
+          : ['Community contest', 'Voting has closed', 'The winning design becomes the new launcher logo, credited with the artist\'s name. We announce it here and on Discord.'];
 
       return m('div.bb-contest', [
         m('div.bb-contest-hero', m('div.container', [
-          m('p.bb-contest-eyebrow', 'Community contest'),
-          m('h1', 'Design the new launcher logo'),
-          m('p.bb-contest-lead', 'The launcher gets a new logo, and you can make it. The winning design becomes the new launcher logo, credited with your name.'),
+          m('p.bb-contest-eyebrow', hero[0]),
+          m('h1', hero[1]),
+          m('p.bb-contest-lead', hero[2]),
           m('p.bb-contest-status', status),
           m('div.bb-contest-actions', [
             phase === 'submit' ? Button.component({ className: 'Button Button--primary', onclick: submitEntry }, 'Submit your logo') : null,
             this.rules ? m(Link, { className: 'Button', href: app.route.discussion(this.rules) }, 'Rules & requirements') : null,
-            site ? m('a.Button', { href: site + '/logo-contest-template.svg', download: 'logo-contest-template.svg' }, 'Download the template') : null,
+            site && phase === 'submit' ? m('a.Button', { href: site + '/logo-contest-template.svg', download: 'logo-contest-template.svg' }, 'Download the template') : null,
           ]),
         ])),
         m('div.container.bb-contest-body', [

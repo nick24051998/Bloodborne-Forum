@@ -278,7 +278,7 @@ fi
 log "Tags"
 # slug|name|color|icon|description
 TAGS='announcements|Announcements|#8a1118|bbicon bbicon-bell|News, releases and changelogs from the team. Only staff can start topics here.
-logo-contest|Logo Contest|#8a1118|bbicon bbicon-trophy|Design the new launcher logo. Post your logo here; vote on the contest page (forum.bbport.de/logo-contest).
+logo-contest|Logo Contest|#8a1118|bbicon bbicon-trophy|The entries for the new launcher logo. Entries are closed; vote on the contest page (forum.bbport.de/logo-contest).
 known-fixes|Known Fixes|#4f6b55|bbicon bbicon-key|Solutions that worked, checked by a helper. Search here first. Only the team starts topics here.
 help-support|Help & Support|#9c8458|bbicon bbicon-lantern|Something doesn'"'"'t work for you: crash, error, setup, performance. Include port version, GPU + driver and your BB Report Tool zip.
 bug-reports|Bug Reports|#7a2a2e|bbicon bbicon-spider|Confirmed bugs in the port and their status. Only the team starts topics here: report problems in Help & Support.
